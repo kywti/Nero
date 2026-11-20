@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -13,7 +14,7 @@ from .auth import agency_required, check_agency_password, is_agency_authenticate
 from .emails import send_patient_details_email
 
 ACCEPTED_STATUSES = ('accepted_record_accepted_accommodation', 'waiting_for_payment')
-RECENT_APPOINTMENTS_LIMIT = 50
+RECENT_APPOINTMENTS_LIMIT = 10
 
 
 def _safe_next_url(request):
@@ -61,6 +62,10 @@ def agency_dashboard_view(request):
     if status_filter:
         appointments = appointments.filter(status=status_filter)
 
+    paginator = Paginator(appointments, RECENT_APPOINTMENTS_LIMIT)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
     counts_by_status = {
         row['status']: row['count']
         for row in Appointment.objects.values('status').annotate(count=Count('id'))
@@ -69,13 +74,14 @@ def agency_dashboard_view(request):
         (value, label, counts_by_status.get(value, 0))
         for value, label in Appointment.STATUS_CHOICES
     ]
-
+    
     context = {
-        'clinics': clinics,
-        'appointments': appointments[:RECENT_APPOINTMENTS_LIMIT],
-        'status_filter': status_filter,
-        'status_summary': status_summary,
-        'total_appointments': sum(counts_by_status.values()),
+    'clinics': clinics,
+    'appointments': page_obj.object_list,
+    'page_obj': page_obj,
+    'status_filter': status_filter,
+    'status_summary': status_summary,
+    'total_appointments': sum(counts_by_status.values()),
     }
     return render(request, 'agency/dashboard.html', context)
 

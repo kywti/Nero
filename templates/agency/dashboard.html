@@ -32,12 +32,19 @@
         .flash.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
         .flash.info, .flash.warning { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
 
-        .status-strip { display: flex; flex-wrap: wrap; gap: 8px; }
-        .status-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid #e5e7eb; font-size: 13px; font-weight: 500; color: #374151; transition: .15s; }
-        .status-chip:hover { border-color: #3b82f6; }
+        .appointments-section { margin-top: 36px; }
+        .appointments-header { margin-bottom: 14px; }
+        .appointments-description { color: #6b7280; font-size: 14px; margin-top: -6px; margin-bottom: 18px; }
+
+        .status-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .status-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; min-height: 42px; border-radius: 999px; background: #fff; border: 1px solid #d1d5db; font-size: 14px; font-weight: 500; color: #374151; transition: background .15s, border-color .15s; }
+        .status-chip:hover { border-color: #3b82f6; background: #eff6ff; }
         .status-chip.active { background: #111827; color: #fff; border-color: #111827; }
-        .status-chip .n { background: rgba(0,0,0,.06); border-radius: 999px; padding: 1px 8px; font-weight: 700; font-size: 12px; }
-        .status-chip.active .n { background: rgba(255,255,255,.18); }
+        .status-chip .n { background: rgba(0,0,0,.06); border-radius: 999px; padding: 2px 8px; font-weight: 700; font-size: 12px; }
+
+        .status-chip.active .n {
+            background: rgba(255,255,255,.18);
+        }
 
         .clinic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
         .clinic-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; transition: .15s; }
@@ -46,11 +53,57 @@
         .clinic-avatar { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: linear-gradient(135deg,#3b82f6,#8b5cf6); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
         .clinic-name { font-weight: 700; font-size: 15px; }
         .clinic-meta { font-size: 12px; color: #6b7280; }
-        .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-        .count { background: #f9fafb; border-radius: 10px; padding: 8px 4px; text-align: center; }
-        .count b { display: block; font-size: 18px; }
-        .count span { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; }
-        .count.pending b { color: #d97706; } .count.accepted b { color: #059669; } .count.upcoming b { color: #2563eb; }
+        .clinic-meta {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 3px;
+}
+
+.clinic-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    background: #f9fafb;
+    border-radius: 12px;
+}
+
+.pending-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pending-stat strong {
+    font-size: 25px;
+    line-height: 1.2;
+    color: #ef4444;
+}
+
+.pending-stat span {
+    font-size: 13px;
+    color: #4b5563;
+}
+
+.total-stat {
+    text-align: right;
+}
+
+.total-stat strong {
+    display: block;
+    font-size: 20px;
+}
+
+.total-stat span {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.open-btn {
+    min-height: 44px;
+    font-size: 14px;
+}
         .open-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #111827; color: #fff; border-radius: 10px; padding: 10px; font-weight: 600; font-size: 13px; }
         .open-btn:hover { background: #1f2937; }
 
@@ -59,13 +112,180 @@
         th { background: #f9fafb; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; font-weight: 600; }
         tr:last-child td { border-bottom: none; }
         .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #f3f4f6; color: #374151; white-space: nowrap; }
-        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-pending { background: #fef3c7; color: #ef4444; }
         .badge-accepted_record_accepted_accommodation, .badge-paid, .badge-upcoming { background: #d1fae5; color: #065f46; }
         .badge-accepted_record_accommodation_change_requested, .badge-waiting_for_payment { background: #dbeafe; color: #1e40af; }
         .badge-rejected_medical_record, .badge-cancelled { background: #fee2e2; color: #991b1b; }
         .row-link { color: #3b82f6; font-weight: 600; white-space: nowrap; }
         .muted { color: #6b7280; }
         .empty { text-align: center; padding: 40px; color: #6b7280; background: #fff; border: 1px dashed #e5e7eb; border-radius: 16px; }
+
+        .table-wrapper {
+    overflow-x: auto;
+    border-radius: 16px;
+}
+
+table {
+    min-width: 850px;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 15px 16px;
+}
+
+th {
+    font-size: 12px;
+}
+
+tbody tr:hover {
+    background: #f9fafb;
+}
+
+.row-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+}
+
+@media (max-width: 600px) {
+    .page {
+        padding: 20px 16px 40px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .clinic-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .status-chip {
+        padding: 9px 12px;
+    }
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 24px 0 32px;
+    max-width: 650px;
+}
+
+.overview-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.overview-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.overview-icon.clinics {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+.overview-icon.appointments {
+    background: #f3e8ff;
+    color: #8b5cf6;
+}
+
+.overview-value {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #111827;
+}
+
+.overview-label {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+    .overview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 4px;
+    flex-wrap: wrap;
+}
+
+.pagination-info {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    background: #fff;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pagination-btn:hover:not(.disabled) {
+    background: #f9fafb;
+    border-color: #9ca3af;
+}
+
+.pagination-btn.disabled {
+    color: #9ca3af;
+    background: #f9fafb;
+    cursor: not-allowed;
+}
+
+.pagination-current {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+@media (max-width: 600px) {
+    .pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pagination-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
     </style>
 </head>
 <body>
@@ -87,45 +307,107 @@
         {% endfor %}
 
         <h1><i class="fas fa-hospital"></i> All clinics</h1>
-        <p class="subtitle">{{ clinics|length }} clinic{{ clinics|length|pluralize }} · {{ total_appointments }} appointment{{ total_appointments|pluralize }} in total. Open a clinic to act on its appointments exactly as the clinic would.</p>
+        <p class="subtitle">Open a clinic to act on its appointments exactly as the clinic would.</p>
 
-        <div class="status-strip">
-            <a href="{% url 'agency_dashboard' %}" class="status-chip {% if not status_filter %}active{% endif %}">All <span class="n">{{ total_appointments }}</span></a>
-            {% for value, label, count in status_summary %}
-            <a href="?status={{ value }}" class="status-chip {% if status_filter == value %}active{% endif %}">{{ label }} <span class="n">{{ count }}</span></a>
-            {% endfor %}
+<div class="overview-grid">
+    <div class="overview-card">
+        <div class="overview-icon clinics">
+            <i class="fas fa-clinic-medical"></i>
         </div>
+        <div>
+            <div class="overview-value">{{ clinics|length }}</div>
+            <div class="overview-label">Registered clinics</div>
+        </div>
+    </div>
 
+    <div class="overview-card">
+        <div class="overview-icon appointments">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div>
+            <div class="overview-value">{{ total_appointments }}</div>
+            <div class="overview-label">Total appointments</div>
+        </div>
+    </div>
+</div>
         <h2><i class="fas fa-clinic-medical" style="color:#8b5cf6;"></i> Clinics</h2>
-        <div class="clinic-grid">
-            {% for clinic in clinics %}
-            <div class="clinic-card">
-                <div class="clinic-head">
-                    {% if clinic.has_custom_avatar %}
-                        <img src="{{ clinic.avatar_url }}" alt="" class="clinic-avatar">
-                    {% else %}
-                        <div class="clinic-avatar">{{ clinic.clinic_name|first|upper }}</div>
-                    {% endif %}
-                    <div style="min-width:0;">
-                        <div class="clinic-name">{{ clinic.clinic_name }}</div>
-                        <div class="clinic-meta">{{ clinic.city }}{% if clinic.country %}, {{ clinic.country }}{% endif %} · {{ clinic.contact_email }}</div>
-                    </div>
+<div class="clinic-grid">
+    {% for clinic in clinics %}
+    <div class="clinic-card">
+        <div class="clinic-head">
+            {% if clinic.has_custom_avatar %}
+                <img src="{{ clinic.avatar_url }}" alt="" class="clinic-avatar">
+            {% else %}
+                <div class="clinic-avatar">
+                    {{ clinic.clinic_name|first|upper }}
                 </div>
-                <div class="counts">
-                    <div class="count"><b>{{ clinic.total_count }}</b><span>Total</span></div>
-                    <div class="count pending"><b>{{ clinic.pending_count }}</b><span>Pending</span></div>
-                    <div class="count accepted"><b>{{ clinic.accepted_count }}</b><span>Accepted</span></div>
-                    <div class="count upcoming"><b>{{ clinic.upcoming_count }}</b><span>Upcoming</span></div>
+            {% endif %}
+
+            <div style="min-width:0;">
+                <div class="clinic-name">{{ clinic.clinic_name }}</div>
+                <div class="clinic-meta">
+                    {{ clinic.city }}{% if clinic.country %}, {{ clinic.country }}{% endif %}
                 </div>
-                <a href="{% url 'agency_clinic_appointments' clinic.id %}" class="open-btn">
-                    <i class="fas fa-calendar-check"></i> Open appointments
-                </a>
             </div>
-            {% empty %}
-            <div class="empty">No clinics registered yet.</div>
-            {% endfor %}
         </div>
 
+        <div class="clinic-stats">
+            <div class="pending-stat">
+                <strong>{{ clinic.pending_count }}</strong>
+                <span>Pending appointments</span>
+            </div>
+
+            <div class="total-stat">
+                <strong>{{ clinic.total_count }}</strong>
+                <span>Total appointments</span>
+            </div>
+        </div>
+
+        <a href="{% url 'agency_clinic_appointments' clinic.id %}"
+           class="open-btn">
+            <i class="fas fa-calendar-check"></i>
+            View appointments
+        </a>
+    </div>
+    {% empty %}
+    <div class="empty">No clinics registered yet.</div>
+    {% endfor %}
+</div>
+
+<div class="appointments-section">
+
+    <h2 class="appointments-header">
+        <i class="fas fa-calendar-check" style="color:#3b82f6;"></i>
+        {% if status_filter %}
+            Appointments · {{ status_filter }}
+        {% else %}
+            Recent appointments
+        {% endif %}
+    </h2>
+
+    <p class="appointments-description">
+        View and manage appointments from all your clinics.
+    </p>
+
+    <div class="status-strip">
+        <a href="{% url 'agency_dashboard' %}"
+           class="status-chip {% if not status_filter %}active{% endif %}">
+            All
+            <span class="n">{{ total_appointments }}</span>
+        </a>
+
+        {% for value, label, count in status_summary %}
+        <a href="?status={{ value }}"
+           class="status-chip {% if status_filter == value %}active{% endif %}">
+            {{ label }}
+            <span class="n">{{ count }}</span>
+        </a>
+        {% endfor %}
+    </div>
+
+
+
+</div>
         <h2><i class="fas fa-stream" style="color:#3b82f6;"></i>
             {% if status_filter %}Appointments · {{ status_filter }}{% else %}Latest activity across all clinics{% endif %}
         </h2>
@@ -160,6 +442,44 @@
                 {% endfor %}
             </tbody>
         </table>
+        <div class="pagination">
+    <div class="pagination-info">
+        Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+        of {{ page_obj.paginator.count }} appointments
+    </div>
+
+    <div class="pagination-controls">
+        {% if page_obj.has_previous %}
+            <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}page={{ page_obj.previous_page_number }}"
+               class="pagination-btn">
+                <i class="fas fa-chevron-left"></i>
+                Previous
+            </a>
+        {% else %}
+            <span class="pagination-btn disabled">
+                <i class="fas fa-chevron-left"></i>
+                Previous
+            </span>
+        {% endif %}
+
+        <span class="pagination-current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}page={{ page_obj.next_page_number }}"
+               class="pagination-btn">
+                Next
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        {% else %}
+            <span class="pagination-btn disabled">
+                Next
+                <i class="fas fa-chevron-right"></i>
+            </span>
+        {% endif %}
+    </div>
+</div>
         {% else %}
         <div class="empty">No appointments{% if status_filter %} with this status{% endif %}.</div>
         {% endif %}
