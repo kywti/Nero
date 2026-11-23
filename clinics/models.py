@@ -224,7 +224,7 @@ class Appointment(models.Model):
     STATUS_CHOICES = [
         ('pending', 'Pending'),
         ('accepted_record_accepted_accommodation', 'Accepted - Record & Accommodation Accepted'),
-        ('accepted_record_accommodation_change_requested', 'Accepted - Accommodation Change Requested'),
+        ('accepted_record_accommodation_change_requested', 'Accommodation Change Requested'),
         ('rejected_medical_record', 'Rejected - Medical Record Declined'),
         ('cancelled', 'Cancelled'),
         ('waiting_for_payment', 'Waiting for Payment'),

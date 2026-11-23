@@ -962,13 +962,49 @@ def clinic_appointments_view(request, clinic):
         treatment_end_date__lte=upcoming_cleanup_date,
     ).delete()
 
-    appointments = Appointment.objects.filter(clinic=clinic).select_related('patient', 'medical_record')
-    
-    status_filter = request.GET.get('status', '')
-    if status_filter == 'upcoming':
-        appointments = appointments.filter(status='upcoming')
-    elif status_filter:
+    appointments = Appointment.objects.filter(
+        clinic=clinic
+    ).select_related(
+        'patient',
+        'patient__user',
+        'medical_record'
+    )
+
+    # 1. Read and validate the selected status.
+    status_filter = (request.GET.get('status', '') or '').strip()
+    allowed_statuses = dict(Appointment.STATUS_CHOICES)
+
+    if status_filter and status_filter in allowed_statuses:
         appointments = appointments.filter(status=status_filter)
+    else:
+        status_filter = ''
+
+
+    # 2. Filter by a specific appointment ID (when coming from the dashboard).
+    appointment_id_filter = (request.GET.get('appointment_id', '') or '').strip()
+
+    if appointment_id_filter.isdigit():
+        appointments = appointments.filter(id=int(appointment_id_filter))
+    else:
+        appointment_id_filter = ''
+
+# 3. Search by appointment ID, patient name, email, or phone.
+    search_query = request.GET.get('q', '').strip()
+
+    if search_query:
+        search_conditions = (
+            Q(patient__full_name__icontains=search_query)
+            | Q(patient__user__email__icontains=search_query)
+            | Q(patient__phone__icontains=search_query)
+        )
+
+        # Also allow searching by appointment ID (e.g. 123 or #123).
+        appointment_id = search_query.lstrip('#').strip()
+
+        if appointment_id.isdigit():
+            search_conditions |= Q(id=int(appointment_id))
+
+        appointments = appointments.filter(search_conditions).distinct()
     
     total_appointments = Appointment.objects.filter(clinic=clinic).count()
     pending_appointments = Appointment.objects.filter(clinic=clinic, status='pending').count()
@@ -979,6 +1015,8 @@ def clinic_appointments_view(request, clinic):
         'appointments': appointments,
         'clinic': clinic,
         'status_filter': status_filter,
+        'appointment_id_filter': appointment_id_filter,
+        'search_query': search_query,
         'total_appointments': total_appointments,
         'pending_appointments': pending_appointments,
         'accepted_appointments': accepted_appointments,

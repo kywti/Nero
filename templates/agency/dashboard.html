@@ -437,7 +437,7 @@ tbody tr:hover {
                         {% else %}<span class="muted">Not set</span>{% endif %}
                     </td>
                     <td class="muted">{{ appointment.updated_at|date:"M d, Y H:i" }}</td>
-                    <td><a href="{% url 'agency_clinic_appointments' appointment.clinic.id %}?status={{ appointment.status }}" class="row-link">Open <i class="fas fa-arrow-right"></i></a></td>
+                    <td><a href="{% url 'agency_clinic_appointments' appointment.clinic.id %}?appointment_id={{ appointment.id }}" class="row-link">Open <i class="fas fa-arrow-right"></i></a></td>
                 </tr>
                 {% endfor %}
             </tbody>
